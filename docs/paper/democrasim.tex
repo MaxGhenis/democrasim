@@ -1,0 +1,452 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small, labelfont=bf}
+\newtheorem{proposition}{Proposition}
+\DeclareMathOperator{\E}{E}
+\input{numbers}
+
+\title{Private errors make elections easier to swing:\\
+a simulation on US households}
+\author{Max Ghenis\thanks{max@maxghenis.com. I co-founded PolicyEngine and
+use its open-source tax model and data here. Code, data and results:
+\url{https://github.com/MaxGhenis/democrasim}.}}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+
+% package.sh copies the abstract to submission/abstract.txt. arXiv takes at
+% most 1,920 characters.
+\begin{abstract}
+\noindent
+Voters misjudge what a policy would do to their own household. I ask how
+those errors change which policies pass, using the computed effects of
+three federal tax reforms on 120,408 adults who represent the United
+States in 2026. For each reform I calculate the swing error: how much
+everyone would have to overrate the reform, in dollars a year, for half
+the electorate to support it. When voters know their own stakes, the swing
+error equals the median loss. As private errors grow, it approaches the
+mean loss. If households pay for it in proportion to income, a larger
+child tax credit costs most of them a little, and accurate voters reject
+it unless a shared error of \N{credit.proportional.swing.0} hides that
+cost. When private errors spread by \$3,000, a shared error of
+\N{credit.proportional.swing.3000} passes it. Private errors up to \$30,000
+never change the result by themselves for any of the three reforms. Large
+ones make the result easier to swing. Neither limit measures
+welfare: at moderate inequality aversion this credit raises welfare, and
+accurate voters reject it. Two candidates who can predict the vote both
+offer current law. When a shared error makes the vote uncertain, each
+offers the reform that pays them, even if every voter knows their own
+stake. The size of the electorate plays no part. The form of the errors
+does: if a voter's error grows in proportion to their stake, no amount of
+it helps a reform that most voters lose from. A survey that asks people
+what a reform would do to their income could place a real electorate on
+these curves.
+\end{abstract}
+
+\section{Introduction}
+
+In 2018, about 65\% of US households paid less income tax because of the
+Tax Cuts and Jobs Act, and about 6\% paid more. In April 2019, Gallup asked
+Americans what the law had done to their taxes: 14\% said it had lowered
+them, 21\% said it had raised them, and 43\% weren't sure
+\citep{gallup2019, newport2019}. Two kinds of error can produce those
+answers. Some people overrate their gain while others underrate it, and
+these private errors tend to cancel in a vote count. An error that most
+people share does not cancel.
+
+This paper measures how the two kinds work together. I take three
+federal tax reforms, compute what each would do to the income of 120,408
+adults in a dataset that represents the US population, and let every adult
+vote for a reform when they believe their household gains. I then
+calculate each reform's \emph{swing error}: the shared error, in dollars a
+year, that brings it to half the vote.
+
+Private errors change the swing error in a simple way. An electorate that
+knows its stakes counts households, so the swing error equals the median
+loss. An electorate with very large private errors adds up dollars, so the
+swing error equals the mean loss. A reform that gives a few households a
+lot and costs many households a little has a median loss far above its
+mean loss, and private errors therefore make it easier to pass. Consider a
+\$1,000 increase in the child tax credit, which households pay for in
+proportion to income. The median adult's household loses
+\N{credit.proportional.median.abs} a year and the mean loss is
+\N{credit.proportional.mean.abs}. Accurate voters reject the reform unless
+a shared error covers the \N{credit.proportional.median.abs}. When private
+errors have a standard deviation of \$3,000, a shared error of
+\N{credit.proportional.swing.3000} passes it.
+
+Three more results follow. Private errors alone do not pass or defeat any
+of the reforms I study, at any spread up to \$30,000. Accurate voters do not reliably pick the policy that raises
+welfare, because a count of gainers ignores how much they gain and how
+much they need it. And when two candidates choose what to offer, the
+certainty of the result matters more than what voters know: candidates who
+can predict the vote offer current law, and candidates who can't each offer
+the reform that pays them.
+
+\paragraph{Related work.} \citet{condorcet1785} showed that independent
+errors cancel in a majority vote, and \citet{ladha1992} that correlated
+errors need not. \citet{page1992} and \citet{caplan2007} disagree about
+which kind describes the public. In models of probabilistic voting, random
+influences on each vote lead candidates to weigh how strongly voters care
+\citep{coughlin1981, lindbeck1987}; the mean-loss limit below is that
+result in dollars. \citet{fernandez1991} explain how voters can reject a
+reform that would benefit most of them when they don't know who will gain.
+\citet{wittman1983} and \citet{calvert1985} show that candidates who care
+about policy move apart when they can't predict the vote.
+\citet{bartels2005} and \citet{stantcheva2021} document what people believe
+about tax policy. I add a measure of how much shared error an outcome can
+take, its two limits, and its size for actual reforms and households.
+
+\section{Reforms and households}\label{sec:data}
+
+The households come from PolicyEngine's calibrated US microdata, and
+PolicyEngine's tax and benefit model computes each household's change in
+net income in 2026, including effects on state taxes and benefits.\footnote{%
+Data as of \N{built}: \texttt{policyengine} \N{version.policyengine},
+\texttt{policyengine-us} \N{version.policyengine-us}, dataset build
+\texttt{\N{dataset}}.} The three reforms are:
+
+\begin{itemize}
+\itemsep0pt
+\item \textbf{Larger child credit.} Congress raises the base amount of the
+child tax credit from \$2,200 to \$3,200. Households gain \N{credit.total}
+billion a year before they pay for it.
+\item \textbf{Lower top tax rates.} Congress lowers the 35\% and 37\% rates
+to 34\%. Households gain \N{rate_cap.total} billion.
+\item \textbf{Higher rates, money returned.} Congress raises all seven
+rates by ten points and returns the \N{dividend.total1} billion to
+households.
+\end{itemize}
+
+Every reform pays for itself. In one version adults share the cost or the
+proceeds equally. In the other, households share them in proportion to
+income. The model holds work, saving and tax avoidance fixed, which matters
+most for the third reform.
+
+Adults vote, and each counts their whole household's change as their
+stake. Table~\ref{tab:stakes} shows why heads and dollars disagree. About
+one adult in five gains from the larger child credit and about one in forty
+from the lower top rates, so the median adult loses from both. The third
+reform helps most adults. The mean stake differs from zero, although every
+reform pays for itself, because a household with three adults casts three
+votes.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+& Adults & Median & Mean & Welfare \\
+Reform & who gain & stake & stake & change \\
+\midrule
+\StakesTable
+\bottomrule
+\end{tabular}
+\caption{Yearly stakes in three reforms, by how households share the cost or
+the proceeds. The welfare change is the change in equally distributed
+equivalent income per household \citep{atkinson1970} at an inequality
+aversion of 1, with incomes below \$1,000 counted as \$1,000.}
+\label{tab:stakes}
+\end{table}
+
+\section{The swing error}\label{sec:swing}
+
+Voter $i$'s household gains $m_i$ from a reform, compared with current law.
+The voter believes the gain is $m_i + \varepsilon_i + S$. The private error
+$\varepsilon_i$ is independent across voters with standard deviation
+$\sigma$, and the shared error $S$ is the same for everyone. The voter
+supports the reform if the believed gain is positive. With $F$ the
+distribution of $\varepsilon_i/\sigma$ and $w_i$ the voter's population
+weight, the expected share in favor is
+\begin{equation}
+V(S;\sigma) = \sum_i w_i\, F\!\left(\frac{m_i + S}{\sigma}\right),
+\qquad \sum_i w_i = 1. \label{eq:share}
+\end{equation}
+The swing error $S^*(\sigma)$ solves $V(S^*;\sigma) = \tfrac12$. The reform
+passes when the shared error exceeds it. A positive swing error means the
+reform needs help; a negative one means it passes unless voters underrate
+it by that much.
+
+\begin{proposition}\label{prop:limits}
+Let $F$ be continuous and strictly increasing, with $F(0)=\tfrac12$ and a
+positive derivative at zero. Then $S^*(\sigma)$ exists and is unique for every
+$\sigma>0$. As $\sigma\to 0$ it approaches minus the median stake, if the
+median is unique. As $\sigma\to\infty$ it approaches minus the mean stake.
+\end{proposition}
+
+\begin{proof}
+$V$ rises strictly and continuously in $S$. At $S=-\max_i m_i$ no term
+exceeds $\tfrac12$, and at $S=-\min_i m_i$ no term falls short of it, so a
+unique root lies between them. As
+$\sigma\to0$, each term approaches 0 or 1 as $m_i+S$ is negative or
+positive, so $V$ approaches the weight of voters with $m_i>-S$, which
+crosses $\tfrac12$ at $S=-\mathrm{median}(m)$. As $\sigma\to\infty$,
+$\sigma\,(V(S;\sigma)-\tfrac12)$ approaches $F'(0)\,(\sum_i w_i m_i + S)$,
+which crosses zero only at $S=-\sum_i w_i m_i$. In both cases the
+functions rise in $S$, so their roots approach the root of the limit.
+\end{proof}
+
+The proposition doesn't need normal errors, and it doesn't mention the
+number of voters. I use normal errors for every number below. In a large
+electorate private errors average out, so if the shared error is normal
+with mean zero and standard deviation $\tau$, the reform passes with
+probability $\Phi(-S^*(\sigma)/\tau)$. A finite electorate adds chance, but
+little of it: with 150 million voters and private errors of \$3,000, chance
+moves the result by as much as a shared error of 31 cents.
+
+\section{How private errors change the result}\label{sec:results}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/swing_error.png}
+\caption{Swing error by the standard deviation of private errors. At the
+left each curve starts at the median loss, and at the right it approaches
+the mean loss.}
+\label{fig:swing}
+\end{figure}
+
+Figure~\ref{fig:swing} and Table~\ref{tab:swing} show the path between the
+two limits. For the larger child credit the swing error starts to fall when
+private errors reach a few hundred dollars. Shared in proportion to income,
+it falls from \N{credit.proportional.swing.0} to
+\N{credit.proportional.swing.1000} at private errors of \$1,000 and to
+\N{credit.proportional.swing.10000} at \$10,000. If the shared error has a
+standard deviation of \$100, the reform passes with a probability of
+\N{credit.proportional.pass.100.0} when voters know their stakes and
+\N{credit.proportional.pass.100.3000} when private errors reach \$3,000.
+
+The lower top rates behave differently. Small private errors raise their
+swing error, from \N{rate_cap.per_capita.swing.0} to
+\N{rate_cap.per_capita.swing.300} with equal payments, and it falls only
+when errors reach several thousand dollars. Fewer adults gain from the rate
+cut, and they gain more: half of them gain over
+\N{rate_cap.per_capita.gains}, against \N{credit.per_capita.gains} for the
+credit. Private errors must reach the size of those gains before voters
+with small losses and voters with large gains start to offset each other
+dollar for dollar.
+
+The third reform shows the same mechanism in reverse. Accurate voters pass
+it with room to spare: with equal payments they would have to underrate it
+by \N{dividend.per_capita.swing.0.abs} to reject it. At private errors of
+\$30,000 an underestimate of \N{dividend.per_capita.swing.30000.abs} is
+enough. Large private errors weaken whichever side a count of households favors.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{6}{c}{Standard deviation of private errors} \\
+\cmidrule(l){2-7}
+Reform & \$0 & \$300 & \$1,000 & \$3,000 & \$10,000 & \$30,000 \\
+\midrule
+\SwingTable
+\bottomrule
+\end{tabular}
+\caption{Swing error in dollars a year. A positive number shows how much
+everyone would have to overrate the reform for it to pass. A negative number
+shows how much they would have to underrate it for it to fail.}
+\label{tab:swing}
+\end{table}
+
+No swing error in Table~\ref{tab:swing} changes sign. Without a shared
+error, private errors of up to \$30,000 leave all three results as accurate
+voters would have them, and they bring the vote close to even. At private
+errors of \$3,000, \N{credit.proportional.share.3000} of voters support the
+larger child credit shared by income, up from
+\N{credit.proportional.share.0} when they know their stakes.
+
+\section{Accurate votes and welfare}\label{sec:welfare}
+
+Neither the median nor the mean stake measures welfare. The last column of
+Table~\ref{tab:stakes} uses one common measure, which counts a dollar as
+worth more to a poorer household. By that measure the larger child credit
+lowers welfare if adults pay for it equally and raises it if they pay in
+proportion to income. Accurate voters reject both versions, because about
+four adults in five lose from each.
+
+The verdict on the credit depends on the measure. Shared by income, it
+raises welfare by \N{credit.proportional.ede.0.5} per household at an
+inequality aversion of 0.5 and by \N{credit.proportional.ede.1.5} at 1.5,
+and lowers it by \N{credit.proportional.ede.2.0.abs} at 2, where
+the losses of the poorest households dominate. The vote takes no notice of
+any of this. Better information makes an election a more exact count of
+gainers and losers. It serves welfare when that count agrees with it.
+
+\section{Candidates who choose what to offer}\label{sec:candidates}
+
+So far voters have faced one given reform. Now two candidates each choose a
+platform: any combination of the larger child credit and the lower top
+rates, each at between 0\% and 100\% of its size in steps of 5\%. One
+candidate lives in a couple with children that gains from the credit; the other
+lives in a household that gains from the rate cut.\footnote{The first
+household has the median income among couples with two or more children. The
+second has the median income among households that gain from the rate cut.}
+Each cares about their own household's income under the platform that wins
+and nothing else. Errors scale with the size of a reform: a voter who
+overrates the full credit by \$100 overrates half of it by \$50. I look for
+stable pairs, in which neither candidate gains by changing platform.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{rrllr}
+\toprule
+Shared & Private & First candidate & Second candidate & First \\
+error & error & offers & offers & wins \\
+\midrule
+\RaceTable
+\bottomrule
+\end{tabular}
+\caption{Platforms in stable pairs, by the standard deviations of the shared
+and the private error. With no shared error several pairs are stable, and
+current law wins in all of them.}
+\label{tab:race}
+\end{table}
+
+Table~\ref{tab:race} shows that the certainty of the vote disciplines the
+candidates. Without a shared error they can predict who wins, a majority loses from
+either reform, and current law wins whether voters know their stakes or
+not. This holds under both ways of sharing the cost, so the race blocks the
+version of the credit that raises welfare as well as the one that lowers
+it. With a shared error of \$200 the vote is uncertain, and each candidate
+offers at least half of their own reform. They do so even when every voter
+knows their own stake exactly. For some smaller shared errors no pair is
+stable, and each candidate always has a better reply.
+
+\section{What a survey has to measure}\label{sec:survey}
+
+The results rest on three assumptions about errors, and a survey could test
+each one.
+
+\textbf{How errors grow with the stake.} I give everyone the same spread of
+private errors. Suppose instead that each voter's spread is proportional to
+their own stake. Then every voter who gains supports the reform with one
+probability, every voter who loses opposes it with the same probability,
+and the side with more voters wins at any size of error. Private errors
+help a minority with large gains only if voters with small losses often
+mistake them for gains.
+
+\textbf{How much error people share.} The 2019 survey answers suggest that
+shared errors can be large. A shared error matters in dollars, so the
+survey has to ask in dollars.
+
+\textbf{Whose stake people count.} I assume that each adult counts the whole
+household's change. If each counts only an equal share of it, the mean stake of
+every reform that pays for itself equals zero. With large private errors,
+the vote on any such reform then approaches an even split, and the sign of
+the shared error decides it.
+
+A survey would describe a reform, ask respondents what it would do to their
+household's income, and compare the answer with a calculation for the same
+household. The spread of the differences gives the private error and their
+mean gives the shared one.
+
+Three limits remain. The electorate includes all adults, and voters differ
+from the rest of the population. People also vote on values, party and what
+they think is good for others \citep{kinder1981, edlin2007}, which this
+model leaves out. And the stakes leave out changes in work and
+investment.
+
+\section{Conclusion}
+
+An electorate that knows its stakes counts households. As private errors
+grow, it comes to add up dollars. Private errors don't decide the three
+votes I study, but they shrink the shared error that would, for a larger
+child credit from \N{credit.proportional.swing.0} to
+\N{credit.proportional.swing.3000} a year. Anyone who can move what
+everybody believes by \N{credit.proportional.swing.3000} then decides the
+vote. Measuring how far people misjudge their own stakes, and how much of
+that error they share, would show how close real electorates come to that
+point.
+
+\begin{thebibliography}{18}
+\itemsep2pt
+
+\bibitem[Atkinson(1970)]{atkinson1970}
+Atkinson, A.~B. (1970). On the measurement of inequality. \emph{Journal
+of Economic Theory}, 2(3), 244--263.
+
+\bibitem[Bartels(2005)]{bartels2005}
+Bartels, L.~M. (2005). Homer gets a tax cut: Inequality and public policy
+in the American mind. \emph{Perspectives on Politics}, 3(1), 15--31.
+
+\bibitem[Calvert(1985)]{calvert1985}
+Calvert, R.~L. (1985). Robustness of the multidimensional voting model:
+Candidate motivations, uncertainty, and convergence. \emph{American
+Journal of Political Science}, 29(1), 69--95.
+
+\bibitem[Caplan(2007)]{caplan2007}
+Caplan, B. (2007). \emph{The Myth of the Rational Voter: Why Democracies
+Choose Bad Policies}. Princeton University Press.
+
+\bibitem[Condorcet(1785)]{condorcet1785}
+Condorcet, M.~J.~A.~N. de Caritat, Marquis de (1785). \emph{Essai sur
+l'application de l'analyse \`a la probabilit\'e des d\'ecisions rendues
+\`a la pluralit\'e des voix}. Paris.
+
+\bibitem[Coughlin and Nitzan(1981)]{coughlin1981}
+Coughlin, P., and Nitzan, S. (1981). Electoral outcomes with probabilistic
+voting and Nash social welfare maxima. \emph{Journal of Public Economics},
+15(1), 113--121.
+
+\bibitem[Edlin et~al.(2007)]{edlin2007}
+Edlin, A., Gelman, A., and Kaplan, N. (2007). Voting as a rational
+choice: Why and how people vote to improve the well-being of others.
+\emph{Rationality and Society}, 19(3), 293--314.
+
+\bibitem[Fernandez and Rodrik(1991)]{fernandez1991}
+Fernandez, R., and Rodrik, D. (1991). Resistance to reform: Status quo
+bias in the presence of individual-specific uncertainty. \emph{American
+Economic Review}, 81(5), 1146--1155.
+
+\bibitem[Gallup(2019)]{gallup2019}
+Gallup (2019). Tax day update: Americans not seeing tax cut benefit.
+April 2019.
+\url{https://news.gallup.com/poll/248681/tax-day-update-americans-not-seeing-tax-cut-benefit.aspx}
+
+\bibitem[Kinder and Kiewiet(1981)]{kinder1981}
+Kinder, D.~R., and Kiewiet, D.~R. (1981). Sociotropic politics: The
+American case. \emph{British Journal of Political Science}, 11(2),
+129--161.
+
+\bibitem[Ladha(1992)]{ladha1992}
+Ladha, K.~K. (1992). The Condorcet jury theorem, free speech, and
+correlated votes. \emph{American Journal of Political Science}, 36(3),
+617--634.
+
+\bibitem[Lindbeck and Weibull(1987)]{lindbeck1987}
+Lindbeck, A., and Weibull, J.~W. (1987). Balanced-budget redistribution as
+the outcome of political competition. \emph{Public Choice}, 52(3),
+273--297.
+
+\bibitem[Newport(2019)]{newport2019}
+Newport, F. (2019). Public opinion and the 2017 tax law. Gallup, Polling
+Matters, April 2019. Quotes the Tax Policy Center's estimate for 2018.
+\url{https://news.gallup.com/opinion/polling-matters/249161/public-opinion-2017-tax-law.aspx}
+
+\bibitem[Page and Shapiro(1992)]{page1992}
+Page, B.~I., and Shapiro, R.~Y. (1992). \emph{The Rational Public: Fifty
+Years of Trends in Americans' Policy Preferences}. University of Chicago
+Press.
+
+\bibitem[Stantcheva(2021)]{stantcheva2021}
+Stantcheva, S. (2021). Understanding tax policy: How do people reason?
+\emph{Quarterly Journal of Economics}, 136(4), 2309--2369.
+
+\bibitem[Wittman(1983)]{wittman1983}
+Wittman, D. (1983). Candidate motivation: A synthesis of alternative
+theories. \emph{American Political Science Review}, 77(1), 142--157.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,1279 @@
+{
+  "provenance": {
+    "generator": "scripts/swing_experiments.py",
+    "run_at": "2026-12-30T16:05:54+00:00",
+    "democrasim_version": "0.2.0",
+    "engine_versions": {
+      "policyengine": "4.20.4",
+      "policyengine-us": "1.764.6",
+      "policyengine-core": "3.30.0"
+    },
+    "dataset_build": "populace-us-2024-buildj-sparse-rmloss100-75d5add-20260710T094201Z",
+    "data_built_at": "2026-07-11T18:59:41+00:00",
+    "sha256": {
+      "us_2026_measured": "5cd1499d0d5dfecdc3779c443886f86608ff83720d1d88da0d55a55c8631c10c",
+      "us_2026_redistribution": "1f8bef1f7b9b93e80c362c70ddf60d3cd1e9921a2720e53f4747782ab1032c38"
+    }
+  },
+  "results": {
+    "per_capita": [
+      {
+        "private_sd": 0.0,
+        "shared_sd": 0.0,
+        "n_equilibria": 2,
+        "equilibria": [
+          {
+            "platform_1": [
+              0.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.5,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.05
+            ],
+            "p_win_1": 1.0,
+            "expected_ede_change": 0.0
+          }
+        ],
+        "best_platform": [
+          0.0,
+          0.0
+        ],
+        "best_ede_change": 0.0
+      },
+      {
+        "private_sd": 0.0,
+        "shared_sd": 25.0,
+        "n_equilibria": 2,
+        "equilibria": [
+          {
+            "platform_1": [
+              0.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.5,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.05,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.05
+            ],
+            "p_win_1": 0.410494,
+            "expected_ede_change": -14.4813
+          }
+        ],
+        "best_platform": [
+          0.0,
+          0.0
+        ],
+        "best_ede_change": 0.0
+      },
+      {
+        "private_sd": 0.0,
+        "shared_sd": 50.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              0.05,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.05
+            ],
+            "p_win_1": 0.454961,
+            "expected_ede_change": -14.0106
+          }
+        ],
+        "best_platform": [
+          0.0,
+          0.0
+        ],
+        "best_ede_change": 0.0
+      },
+      {
+        "private_sd": 0.0,
+        "shared_sd": 100.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              0.05,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.05
+            ],
+            "p_win_1": 0.477444,
+            "expected_ede_change": -13.7726
+          }
+        ],
+        "best_platform": [
+          0.0,
+          0.0
+        ],
+        "best_ede_change": 0.0
+      },
+      {
+        "private_sd": 0.0,
+        "shared_sd": 200.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              0.8500000000000001,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              1.0
+            ],
+            "p_win_1": 0.554242,
+            "expected_ede_change": -248.4977
+          }
+        ],
+        "best_platform": [
+          0.0,
+          0.0
+        ],
+        "best_ede_change": 0.0
+      },
+      {
+        "private_sd": 1000.0,
+        "shared_sd": 0.0,
+        "n_equilibria": 3,
+        "equilibria": [
+          {
+            "platform_1": [
+              0.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.5,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.05,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.1,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          }
+        ],
+        "best_platform": [
+          0.0,
+          0.0
+        ],
+        "best_ede_change": 0.0
+      },
+      {
+        "private_sd": 1000.0,
+        "shared_sd": 25.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              0.1,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.05
+            ],
+            "p_win_1": 0.869844,
+            "expected_ede_change": -16.8098
+          }
+        ],
+        "best_platform": [
+          0.0,
+          0.0
+        ],
+        "best_ede_change": 0.0
+      },
+      {
+        "private_sd": 1000.0,
+        "shared_sd": 50.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              0.1,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.05
+            ],
+            "p_win_1": 0.713224,
+            "expected_ede_change": -17.173
+          }
+        ],
+        "best_platform": [
+          0.0,
+          0.0
+        ],
+        "best_ede_change": 0.0
+      },
+      {
+        "private_sd": 1000.0,
+        "shared_sd": 100.0,
+        "n_equilibria": 0,
+        "equilibria": [],
+        "best_platform": [
+          0.0,
+          0.0
+        ],
+        "best_ede_change": 0.0
+      },
+      {
+        "private_sd": 1000.0,
+        "shared_sd": 200.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              1.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.6000000000000001
+            ],
+            "p_win_1": 0.616379,
+            "expected_ede_change": -191.3943
+          }
+        ],
+        "best_platform": [
+          0.0,
+          0.0
+        ],
+        "best_ede_change": 0.0
+      },
+      {
+        "private_sd": 3000.0,
+        "shared_sd": 0.0,
+        "n_equilibria": 4,
+        "equilibria": [
+          {
+            "platform_1": [
+              0.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.5,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.05,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.1,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.15000000000000002,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          }
+        ],
+        "best_platform": [
+          0.0,
+          0.0
+        ],
+        "best_ede_change": 0.0
+      },
+      {
+        "private_sd": 3000.0,
+        "shared_sd": 25.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              0.15000000000000002,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.05
+            ],
+            "p_win_1": 0.75816,
+            "expected_ede_change": -23.3565
+          }
+        ],
+        "best_platform": [
+          0.0,
+          0.0
+        ],
+        "best_ede_change": 0.0
+      },
+      {
+        "private_sd": 3000.0,
+        "shared_sd": 50.0,
+        "n_equilibria": 0,
+        "equilibria": [],
+        "best_platform": [
+          0.0,
+          0.0
+        ],
+        "best_ede_change": 0.0
+      },
+      {
+        "private_sd": 3000.0,
+        "shared_sd": 100.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              1.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.35000000000000003
+            ],
+            "p_win_1": 0.587348,
+            "expected_ede_change": -153.9457
+          }
+        ],
+        "best_platform": [
+          0.0,
+          0.0
+        ],
+        "best_ede_change": 0.0
+      },
+      {
+        "private_sd": 3000.0,
+        "shared_sd": 200.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              1.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.8500000000000001
+            ],
+            "p_win_1": 0.752016,
+            "expected_ede_change": -207.1748
+          }
+        ],
+        "best_platform": [
+          0.0,
+          0.0
+        ],
+        "best_ede_change": 0.0
+      },
+      {
+        "private_sd": 10000.0,
+        "shared_sd": 0.0,
+        "n_equilibria": 4,
+        "equilibria": [
+          {
+            "platform_1": [
+              0.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.5,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.05,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.1,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.15000000000000002,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          }
+        ],
+        "best_platform": [
+          0.0,
+          0.0
+        ],
+        "best_ede_change": 0.0
+      },
+      {
+        "private_sd": 10000.0,
+        "shared_sd": 25.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              0.1,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.05
+            ],
+            "p_win_1": 0.889857,
+            "expected_ede_change": -16.7634
+          }
+        ],
+        "best_platform": [
+          0.0,
+          0.0
+        ],
+        "best_ede_change": 0.0
+      },
+      {
+        "private_sd": 10000.0,
+        "shared_sd": 50.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              1.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.30000000000000004
+            ],
+            "p_win_1": 0.472015,
+            "expected_ede_change": -139.6717
+          }
+        ],
+        "best_platform": [
+          0.0,
+          0.0
+        ],
+        "best_ede_change": 0.0
+      },
+      {
+        "private_sd": 10000.0,
+        "shared_sd": 100.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              1.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.5
+            ],
+            "p_win_1": 0.620366,
+            "expected_ede_change": -176.7493
+          }
+        ],
+        "best_platform": [
+          0.0,
+          0.0
+        ],
+        "best_ede_change": 0.0
+      },
+      {
+        "private_sd": 10000.0,
+        "shared_sd": 200.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              1.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              1.0
+            ],
+            "p_win_1": 0.690714,
+            "expected_ede_change": -234.1665
+          }
+        ],
+        "best_platform": [
+          0.0,
+          0.0
+        ],
+        "best_ede_change": 0.0
+      }
+    ],
+    "proportional": [
+      {
+        "private_sd": 0.0,
+        "shared_sd": 0.0,
+        "n_equilibria": 2,
+        "equilibria": [
+          {
+            "platform_1": [
+              0.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.5,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.05
+            ],
+            "p_win_1": 1.0,
+            "expected_ede_change": 0.0
+          }
+        ],
+        "best_platform": [
+          1.0,
+          0.0
+        ],
+        "best_ede_change": 35.5014
+      },
+      {
+        "private_sd": 0.0,
+        "shared_sd": 25.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              0.05,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.05
+            ],
+            "p_win_1": 0.443769,
+            "expected_ede_change": -4.174
+          }
+        ],
+        "best_platform": [
+          1.0,
+          0.0
+        ],
+        "best_ede_change": 35.5014
+      },
+      {
+        "private_sd": 0.0,
+        "shared_sd": 50.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              0.05,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.05
+            ],
+            "p_win_1": 0.471814,
+            "expected_ede_change": -3.8692
+          }
+        ],
+        "best_platform": [
+          1.0,
+          0.0
+        ],
+        "best_ede_change": 35.5014
+      },
+      {
+        "private_sd": 0.0,
+        "shared_sd": 100.0,
+        "n_equilibria": 0,
+        "equilibria": [],
+        "best_platform": [
+          1.0,
+          0.0
+        ],
+        "best_ede_change": 35.5014
+      },
+      {
+        "private_sd": 0.0,
+        "shared_sd": 200.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              1.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              1.0
+            ],
+            "p_win_1": 0.492948,
+            "expected_ede_change": -73.8827
+          }
+        ],
+        "best_platform": [
+          1.0,
+          0.0
+        ],
+        "best_ede_change": 35.5014
+      },
+      {
+        "private_sd": 1000.0,
+        "shared_sd": 0.0,
+        "n_equilibria": 4,
+        "equilibria": [
+          {
+            "platform_1": [
+              0.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.5,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.05,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.1,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.15000000000000002,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          }
+        ],
+        "best_platform": [
+          1.0,
+          0.0
+        ],
+        "best_ede_change": 35.5014
+      },
+      {
+        "private_sd": 1000.0,
+        "shared_sd": 25.0,
+        "n_equilibria": 0,
+        "equilibria": [],
+        "best_platform": [
+          1.0,
+          0.0
+        ],
+        "best_ede_change": 35.5014
+      },
+      {
+        "private_sd": 1000.0,
+        "shared_sd": 50.0,
+        "n_equilibria": 0,
+        "equilibria": [],
+        "best_platform": [
+          1.0,
+          0.0
+        ],
+        "best_ede_change": 35.5014
+      },
+      {
+        "private_sd": 1000.0,
+        "shared_sd": 100.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              1.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.15000000000000002
+            ],
+            "p_win_1": 0.368791,
+            "expected_ede_change": -3.9466
+          }
+        ],
+        "best_platform": [
+          1.0,
+          0.0
+        ],
+        "best_ede_change": 35.5014
+      },
+      {
+        "private_sd": 1000.0,
+        "shared_sd": 200.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              1.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.4
+            ],
+            "p_win_1": 0.568614,
+            "expected_ede_change": -10.8804
+          }
+        ],
+        "best_platform": [
+          1.0,
+          0.0
+        ],
+        "best_ede_change": 35.5014
+      },
+      {
+        "private_sd": 3000.0,
+        "shared_sd": 0.0,
+        "n_equilibria": 10,
+        "equilibria": [
+          {
+            "platform_1": [
+              0.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.5,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.05,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.1,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.15000000000000002,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.2,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.25,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.30000000000000004,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.35000000000000003,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.4,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.45,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          }
+        ],
+        "best_platform": [
+          1.0,
+          0.0
+        ],
+        "best_ede_change": 35.5014
+      },
+      {
+        "private_sd": 3000.0,
+        "shared_sd": 25.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              1.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.219363,
+            "expected_ede_change": 7.7877
+          }
+        ],
+        "best_platform": [
+          1.0,
+          0.0
+        ],
+        "best_ede_change": 35.5014
+      },
+      {
+        "private_sd": 3000.0,
+        "shared_sd": 50.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              1.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.05
+            ],
+            "p_win_1": 0.408811,
+            "expected_ede_change": 9.1947
+          }
+        ],
+        "best_platform": [
+          1.0,
+          0.0
+        ],
+        "best_ede_change": 35.5014
+      },
+      {
+        "private_sd": 3000.0,
+        "shared_sd": 100.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              1.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.15000000000000002
+            ],
+            "p_win_1": 0.535429,
+            "expected_ede_change": 6.4676
+          }
+        ],
+        "best_platform": [
+          1.0,
+          0.0
+        ],
+        "best_ede_change": 35.5014
+      },
+      {
+        "private_sd": 3000.0,
+        "shared_sd": 200.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              1.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.5
+            ],
+            "p_win_1": 0.667621,
+            "expected_ede_change": -6.2247
+          }
+        ],
+        "best_platform": [
+          1.0,
+          0.0
+        ],
+        "best_ede_change": 35.5014
+      },
+      {
+        "private_sd": 10000.0,
+        "shared_sd": 0.0,
+        "n_equilibria": 8,
+        "equilibria": [
+          {
+            "platform_1": [
+              0.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.5,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.05,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.1,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.15000000000000002,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.2,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.25,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.30000000000000004,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          },
+          {
+            "platform_1": [
+              0.35000000000000003,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.0
+            ],
+            "p_win_1": 0.0,
+            "expected_ede_change": 0.0
+          }
+        ],
+        "best_platform": [
+          1.0,
+          0.0
+        ],
+        "best_ede_change": 35.5014
+      },
+      {
+        "private_sd": 10000.0,
+        "shared_sd": 25.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              1.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.05
+            ],
+            "p_win_1": 0.393219,
+            "expected_ede_change": 8.5009
+          }
+        ],
+        "best_platform": [
+          1.0,
+          0.0
+        ],
+        "best_ede_change": 35.5014
+      },
+      {
+        "private_sd": 10000.0,
+        "shared_sd": 50.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              1.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.15000000000000002
+            ],
+            "p_win_1": 0.517587,
+            "expected_ede_change": 5.3526
+          }
+        ],
+        "best_platform": [
+          1.0,
+          0.0
+        ],
+        "best_ede_change": 35.5014
+      },
+      {
+        "private_sd": 10000.0,
+        "shared_sd": 100.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              1.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              0.35000000000000003
+            ],
+            "p_win_1": 0.611565,
+            "expected_ede_change": -2.7636
+          }
+        ],
+        "best_platform": [
+          1.0,
+          0.0
+        ],
+        "best_ede_change": 35.5014
+      },
+      {
+        "private_sd": 10000.0,
+        "shared_sd": 200.0,
+        "n_equilibria": 1,
+        "equilibria": [
+          {
+            "platform_1": [
+              1.0,
+              0.0
+            ],
+            "platform_2": [
+              0.0,
+              1.0
+            ],
+            "p_win_1": 0.692117,
+            "expected_ede_change": -30.9168
+          }
+        ],
+        "best_platform": [
+          1.0,
+          0.0
+        ],
+        "best_ede_change": 35.5014
+      }
+    ]
+  }
+}
