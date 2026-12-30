@@ -1,0 +1,19 @@
+{
+  "attempted_utc": "2026-12-30",
+  "measure_and_booklet": {
+    "index": "https://leg.colorado.gov/ballots",
+    "status": "not opened: refused",
+    "official_title": null,
+    "booklet_text": null,
+    "tax_year": null,
+    "flat_rate": null,
+    "brackets": null
+  },
+  "returns": {
+    "index": "https://www.irs.gov/statistics/soi-tax-stats-historic-table-2",
+    "status": "not opened: refused",
+    "year": null,
+    "cells": null
+  },
+  "standard_deductions": null
+}
