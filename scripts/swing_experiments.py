@@ -103,6 +103,7 @@ def describe(net: Electorate, gross: Electorate, j: int) -> dict:
         "share_losing": float(share[m < 0].sum()),
         "median_stake": median_stake(m, w),
         "mean_stake": float(share @ m),
+        "median_gain_of_gainers": median_stake(m[m > 0], w[m > 0]),
         "ede_change": {
             str(eta): float(d.Isoelastic(eta=eta).dollar_equivalent(net)[j])
             for eta in ETAS

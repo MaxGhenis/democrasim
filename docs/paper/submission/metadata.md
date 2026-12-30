@@ -1,14 +1,11 @@
 # Submission metadata
 
-- Title: Elections on measured stakes: welfare tracking and platform competition with
-  microsimulated household impacts
+- Title: Private errors make elections easier to swing: a simulation on US
+  households
 - Author: Max Ghenis (max@maxghenis.com)
-- arXiv primary category: econ.GN (General Economics); cross-list
-  candidate: cs.MA (Multiagent Systems)
-- SSRN classifications: Political Economy; Public Economics; Computational
-  Social Science
-- Keywords: voting, welfare aggregation, misperception, Condorcet jury
-  theorem, probabilistic voting, microsimulation, tax policy
+- arXiv primary category: econ.GN (General Economics)
+- SSRN classifications: Political Economy; Public Economics
+- Keywords: voting, misperception, probabilistic voting, tax reform,
+  microsimulation
 - Code and data: https://github.com/MaxGhenis/democrasim
-- Note for arXiv: first-time econ.GN submitters may need an endorsement;
-  SSRN has no gate. Abstract in abstract.txt.
+- arXiv may ask a first-time econ.GN author for an endorsement; SSRN doesn't.
