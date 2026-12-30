@@ -126,9 +126,9 @@ def figure(curves: pd.DataFrame, path: Path) -> None:
             above = reform == "rate_cap"
             at = 300.0 if above else 700.0
             ax.annotate(
-                REFORMS[reform],
+                REFORMS[reform] if above else "Larger\nchild credit",
                 (at, float(np.interp(at, x, rows.swing_error))),
-                xytext=(0, 7) if above else (-9, -9),
+                xytext=(0, 7) if above else (-9, -16),
                 textcoords="offset points",
                 color=color,
                 fontsize=8.5,
