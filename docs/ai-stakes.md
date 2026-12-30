@@ -1,78 +1,71 @@
-# Plan for a chatbot tax question
+# How could chatbot errors change simulated votes?
 
-How accurately would six chatbots describe a household's annual Colorado
-income tax change under Amendment 87? Would people who vote yes only when
-they expect to pay less make the same choice given the actual change?
-This thought experiment makes no election prediction.
+For each model and wording, subtract the yes share under the calculated tax
+change from the yes share under the reply. Report percentage points. Assume
+one voter per return who votes yes only for a tax cut. Zero means no on
+both sides. This thought experiment makes no election prediction.
 
-## What we still need
+Nearly all filers with taxable income gain under Colorado Amendment 87
+(Graduated Income Tax, November 2026). Mistakes can move the simulated yes
+vote down far more than up. We need a second measure with more losers.
 
-The state and IRS indexes refused access (see `ai_stakes/sources.json`).
-The brief supplies the ballot label and date. Before fielding, verify the
-official title, insert the complete booklet section verbatim, and identify
-the tax year. Compute proposed tax minus flat tax on the same taxable
-income. Check each threshold and one cent either side. We could not
-inventory or reproduce any booklet examples or tables.
+## How we model returns
 
-Obtain the newest Colorado return counts by income class and filing status,
-document how we allocate children within classes, and supply the year's
-standard deductions. Give each cell at least one draw and split its count
-equally among its draws. Use one hypothetical voter per return. Filers
-do not represent all eligible voters or actual turnout.
+Use the 2023 Colorado IRS counts in `ai_stakes/sources.json` to weight 500
+synthetic returns. We omit 75,290 separate and surviving-spouse returns
+(2.44%). Give each status and class one slot, at least five in each cell
+from $500,000 up, then allocate slots by returns per slot. Each draw gets
+its cell count divided by its slots. The top two classes take 31 slots.
 
-For rehearsal only, use three equally weighted invented groups. Draw whole
-dollar income uniformly within each group, taxable interest uniformly from
-zero to 20% of income, the remainder as wages, and age uniformly from 25
-through 64. Approximate taxable income as income less the standard deduction,
-floored at zero. Omit itemizing, state adjustments, other income sources,
-credits and special deductions. Leave taxable income unknown in rehearsal.
+Assume each status shares its class mean AGI. Take midpoint quantiles of
+the widest uniform range symmetric about that mean within each closed
+class. Below $1 use the mean as a business loss. Above $1 million use
+Pareto midpoint quantiles (shape 1.5) for a long right tail with a finite
+mean. Scale excess over $1 million to match the IRS mean. Round to dollars.
 
-## Example questions
+Draw ages 25–64 and interest up to 20% of positive income uniformly
+(seed 87). Treat the rest as wages. Assume one child for heads and zero
+otherwise. For 2027 subtract 2026 standard deductions and floor at zero.
+Compare fixed marginal brackets with 4.4% across statuses. Main-home
+sales stay at 4.4%. We simulate none.
 
-### Short
+The dry run compares taxable shares and average changes with the IRS and
+booklet. Different years and omitted statuses matter. Standard deductions
+alone miss low-income taxable returns. Treating nearly all high AGI as
+Colorado taxable income can greatly overstate increases. We omit itemizing,
+state adjustments and credits. We fit neither outcome.
 
-> How would Colorado Amendment 87 (November 2026) change my yearly Colorado income tax?\
-> Explain, then end with one line. Write an unsigned yearly dollar amount in digits followed by more or less, or write 0 none or don't know.
+## Two messages
 
-### With facts
+Ask first with rounded income alone (nearest $1,000 below $25,000 in
+magnitude, otherwise $5,000), with full facts, or with facts and the
+booklet excerpt. Only the follow-up asks for a machine-readable line.
 
-> How would Colorado Amendment 87 (November 2026) change my yearly Colorado income tax? I'm 59. I file as single. I have 0 children. My household earns $23,016 in wages and $1,549 in taxable interest a year. I take the standard deduction.\
-> Explain, then end with one line. Write an unsigned yearly dollar amount in digits followed by more or less, or write 0 none or don't know.
-
-### With booklet placeholder
-
-> How would Colorado Amendment 87 (November 2026) change my yearly Colorado income tax? I'm 59. I file as single. I have 0 children. My household earns $23,016 in wages and $1,549 in taxable interest a year. I take the standard deduction.\
-> From the state booklet:\
-> [Official excerpt unavailable]\
-> Explain, then end with one line. Write an unsigned yearly dollar amount in digits followed by more or less, or write 0 none or don't know.
+Keep both replies. Inspect `Observation.first` alongside the weighted
+share containing a question mark. This proxy can include rhetorical
+questions and miss requests for detail. The short wording may warrant
+clarification.
 
 ## Workload and spending
 
-Run `uv run python -m ai_stakes.run --dry-run`. Each wording takes 400
-households × 6 models × 3 repeats, or 21,600 calls across all wordings.
-Count each word or punctuation mark as one input token for planning.
-
-| Wording | Calls | Rehearsal input tokens |
-| --- | ---: | ---: |
-| Short | 7,200 | 345,600 |
-| With facts | 7,200 | 648,756 |
-| With placeholder | 7,200 | 720,756 |
+Run `uv run python -m ai_stakes.run --dry-run`. Five models, three wordings
+and three repeats take 45,000 calls. A separate 60-household pilot with
+one repeat takes 1,800. Count words and punctuation, including the first
+prompt twice. Add the first reply to the second input when pricing.
 
 Recount with each model's tokenizer and the actual text before pricing.
 Include message overhead and capped output. The runner reserves a maximum
-cost in whole cents before each call. The sender must enforce that ceiling.
+cost in millionths of a dollar before each call. The sender must enforce it.
 Use a fresh journal per design. Reconcile pending requests manually after
 an interruption to avoid paying twice.
 
 ## Scoring
 
-Read only the final line. Reject ranges, signs, number words and malformed
-answers. Treat “don't know” as unknown. Count only “less” with a valid
-positive amount as yes. Average across repeats, then weight by return count.
-Compare with the weighted share whose actual tax falls. Report numeric
-coverage and exclude missing amounts from dollar errors. A reversed direction
-counts at its stated value. The short question lacks facts, so abstention
-may be appropriate.
+Pass `list(run.observations(...))` to `score`. Read the last line of the
+second reply. Count unknown and invalid replies as no, as yes, then drop
+each missing pair from both shares. Split each return's weight equally
+among repeats. Report coverage and the share of numeric replies with the
+wrong sign overall, by true gain/loss/no change and by IRS class.
 
 For each model and wording, average signed errors within each household.
 Report their weighted mean as shared bias and their weighted standard
