@@ -8,6 +8,7 @@ paper's figures. Run: uv run python scripts/swing_experiments.py
 import argparse
 import hashlib
 import json
+from dataclasses import replace
 from datetime import UTC, datetime
 from importlib import metadata
 from pathlib import Path
@@ -18,11 +19,23 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from strategic_experiments import candidate_households
 
 import democrasim as d
+from democrasim.competition import (
+    direction_swings,
+    equilibria,
+    platform_grid,
+    win_matrix,
+)
 from democrasim.electorate import Electorate
 from democrasim.perception import _phi
-from democrasim.swing import passing_probability, swing_error, vote_share
+from democrasim.swing import (
+    median_stake,
+    passing_probability,
+    swing_error,
+    vote_share,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 PRIVATE = [0.0, 100.0, 300.0, 1_000.0, 3_000.0, 10_000.0, 30_000.0]
@@ -56,6 +69,7 @@ def load(data: Path) -> tuple[Electorate, dict]:
         hh_adults=measured["hh_adults"].to_numpy(np.float64),
         policy_labels=tuple(REFORMS),
         source="measured artifacts",
+        demographics=measured[["n_children"]],
     )
     meta = json.loads((data / f"{stems[0]}.meta.json").read_text())
     stamp = {
@@ -87,7 +101,7 @@ def describe(net: Electorate, gross: Electorate, j: int) -> dict:
         "gross_total_bn": float(gross.household_dollars()[j] / 1e9),
         "share_gaining": float(share[m > 0].sum()),
         "share_losing": float(share[m < 0].sum()),
-        "median_stake": float(d.weighted_quantile(m, w, [0.5])[0]),
+        "median_stake": median_stake(m, w),
         "mean_stake": float(share @ m),
         "ede_change": {
             str(eta): float(d.Isoelastic(eta=eta).dollar_equivalent(net)[j])
@@ -112,6 +126,66 @@ def describe(net: Electorate, gross: Electorate, j: int) -> dict:
             for t in SHARED
         },
     }
+
+
+def compete(net: Electorate, gross: Electorate, points: int = 21) -> list[dict]:
+    """What two candidates offer, who each stand to gain from one reform.
+
+    One lives in a couple with two or more children at the median income of
+    such couples; the other in the household at the median income of those
+    who gain from the rate cut.
+    """
+    stakes, w = net.deltas[:, :2], net.weights
+    rows = candidate_households(
+        replace(gross, deltas=gross.deltas[:, :2], policy_labels=("credit", "rate_cap"))
+    )
+    grid = platform_grid(points)
+    values = [
+        grid @ stakes[rows[f"candidate_{c}"]["row"]].astype(float) for c in (1, 2)
+    ]
+    welfare = platform_welfare(net, points)
+    best = int(np.argmax(welfare))
+    out = []
+    for private in (0.0, 1_000.0, 3_000.0, 10_000.0):
+        swings = direction_swings(stakes, w, points, private)
+        for shared in (0.0, 25.0, 50.0, 100.0, 200.0):
+            p_win = win_matrix(swings, points, shared)
+            found = equilibria(p_win, *values, points)
+            index = {tuple(map(float, p)): i for i, p in enumerate(grid)}
+            out.append(
+                {
+                    "private_sd": private,
+                    "shared_sd": shared,
+                    "n_equilibria": len(found),
+                    "equilibria": [
+                        {
+                            "platform_1": e.platform_1,
+                            "platform_2": e.platform_2,
+                            "p_win_1": round(e.p_win_1, 6),
+                            "expected_ede_change": round(
+                                e.p_win_1 * welfare[index[e.platform_1]]
+                                + (1 - e.p_win_1) * welfare[index[e.platform_2]],
+                                4,
+                            ),
+                        }
+                        for e in found[:20]
+                    ],
+                    "best_platform": tuple(map(float, grid[best])),
+                    "best_ede_change": round(float(welfare[best]), 4),
+                }
+            )
+    return out
+
+
+def platform_welfare(net: Electorate, points: int) -> np.ndarray:
+    """EDE change of every platform at an inequality aversion of 1."""
+    platforms = net.deltas[:, :2] @ platform_grid(points).T
+    everyone = replace(
+        net,
+        deltas=platforms,
+        policy_labels=tuple(str(i) for i in range(platforms.shape[1])),
+    )
+    return d.Isoelastic(eta=1.0).dollar_equivalent(everyone)
 
 
 def figure(curves: pd.DataFrame, path: Path) -> None:
@@ -161,12 +235,13 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
     gross, stamp = load(args.data)
-    results, curves = {}, []
+    results, curves, races = {}, [], {}
     for mode in FINANCING:
         net = d.apply_financing(gross, mode)
         results[mode] = {
             reform: describe(net, gross, j) for j, reform in enumerate(REFORMS)
         }
+        races[mode] = compete(net, gross)
         for j, reform in enumerate(REFORMS):
             for s in CURVE:
                 swing = swing_error(net.deltas[:, j], net.weights, s)
@@ -177,6 +252,9 @@ def main(argv: list[str] | None = None) -> None:
     frame.to_csv(args.out / "swing_curves.csv", index=False)
     (args.out / "swing.json").write_text(
         json.dumps({"provenance": stamp, "results": results}, indent=2) + "\n"
+    )
+    (args.out / "competition.json").write_text(
+        json.dumps({"provenance": stamp, "results": races}, indent=2) + "\n"
     )
     figure(frame, args.out / "swing_error.png")
 

@@ -29,8 +29,16 @@ from math import sqrt
 
 import numpy as np
 
-from democrasim.electorate import FloatArray, weighted_quantile
+from democrasim.electorate import FloatArray
 from democrasim.perception import _phi
+
+
+def median_stake(margins: FloatArray, weights: FloatArray) -> float:
+    """The stake of the voter at the middle of the electorate."""
+    order = np.argsort(margins)
+    reached = np.cumsum(weights[order])
+    middle = np.searchsorted(reached, reached[-1] / 2.0)
+    return float(margins[order][middle])
 
 
 def _compress(margins: FloatArray, weights: FloatArray) -> tuple[FloatArray, ...]:
@@ -72,21 +80,21 @@ def swing_error(
     margins = np.asarray(margins, dtype=np.float64)
     weights = np.asarray(weights, dtype=np.float64)
     if private_sd == 0:
-        return -float(weighted_quantile(margins, weights, [0.5])[0])
+        return -median_stake(margins, weights)
     values, mass = _compress(margins, weights)
     # The share rises strictly in the shared error, and every voter stands on
     # one side of half at the two ends of this bracket.
     low, high = -float(values[-1]), -float(values[0])
     if low == high:
         return low
+    # Stakes in the billions can't be split finer than their own rounding.
+    tolerance = max(tolerance, 4 * float(np.spacing(max(abs(low), abs(high)))))
     while high - low > tolerance:
         middle = (low + high) / 2.0
         if float(mass @ _phi((values + middle) / private_sd)) < 0.5:
             low = middle
         else:
             high = middle
-        if middle in (low, high) and np.nextafter(low, high) >= high:
-            break
     return (low + high) / 2.0
 
 

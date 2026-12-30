@@ -3,7 +3,6 @@
 import numpy as np
 import pytest
 
-import democrasim as d
 from democrasim.swing import (
     finite_electorate_shared_sd,
     passing_probability,
@@ -36,7 +35,9 @@ def test_swing_error_brings_the_vote_to_half(seed, private_sd):
 @pytest.mark.parametrize("seed", range(20))
 def test_limits_are_the_median_and_the_mean(seed):
     margins, weights = _electorate(seed)
-    median = d.weighted_quantile(margins, weights, [0.5])[0]
+    order = np.argsort(margins)
+    below = np.cumsum(weights[order]) < weights.sum() / 2
+    median = margins[order][below.sum()]
     mean = np.average(margins, weights=weights)
     scale = np.abs(margins).max()
     assert swing_error(margins, weights, 0.0) == -median
@@ -111,3 +112,8 @@ def test_negative_spreads_are_refused(bad):
         swing_error(margins, weights, bad)
     with pytest.raises(ValueError, match="shared_sd"):
         passing_probability(1.0, bad)
+
+
+def test_huge_stakes_still_finish():
+    swing = swing_error(np.array([-3e12, 1e12, 2e12]), np.ones(3), 1e9)
+    assert swing == pytest.approx(-1e12, rel=1e-6)
