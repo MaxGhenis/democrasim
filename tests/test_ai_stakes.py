@@ -1,4 +1,6 @@
+from dataclasses import replace
 from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 from random import Random
 
@@ -29,8 +31,8 @@ def test_draw() -> None:
 
 def test_plan() -> None:
     rows = draw([Cell("single", 0, 100, 1000, 1)], None, 3)
-    calls = run.plan(rows, "Measure", "Excerpt", list("abcdef"))
-    counts = run.count(calls, lambda s: int("Excerpt" in s))
+    design = run.Design(tuple(rows), tuple("abcdef"), 3, "Excerpt")
+    counts = run.count(design.calls(), lambda s: int("Excerpt" in s))
     assert counts == {"short": (7200, 0), "facts": (7200, 0), "booklet": (7200, 7200)}
 
 
@@ -45,7 +47,26 @@ def test_plan() -> None:
         ("", "invalid"),
         ("10 more\nextra", "invalid"),
         ("0 none", Decimal("0.0000")),
-        ("Explanation\n10.25 less", Decimal("-10.2500")),
+        ("10.25 less", Decimal("-10.2500")),
+        ("Explanation\n10.25 less", "invalid"),
+        ("You would pay less, not\n$325 more.", "invalid"),
+        ("Not\nless", "invalid"),
+        ("$325 more\n$325 less", "invalid"),
+        ("$100–\n$200 less", "invalid"),
+        ("$325\nless", "invalid"),
+        ("not less", "invalid"),
+        ("$100 to $200 less", "invalid"),
+        ("$325 less than $1,000 more", "invalid"),
+        ("325 less taxable income", "invalid"),
+        ("\n$325 less\n", Decimal(-325)),
+        ("**$250** less", Decimal(-250)),
+        ("$ 325  less", Decimal(-325)),
+        ("$325 less per year.", Decimal(-325)),
+        ("$325 less in state income tax a year", Decimal(-325)),
+        ("less tax", "less"),
+        ("$0.00", Decimal(0)),
+        ("No change.", Decimal(0)),
+        ("I’m not sure", "unknown"),
         ("$325 less", Decimal(-325)),
         ("**$1,175 more.**", Decimal(1175)),
         ("1,17 more", "invalid"),
@@ -96,19 +117,19 @@ def test_resume_and_limit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
 
     def send(model: str, prompt: str) -> str:
         sent.append((model, prompt))
-        return "Explanation\n5 less"
+        return "5 less"
 
     def crash(raw: str) -> Answer:
-        assert raw == "Explanation\n5 less"
+        assert raw == "5 less"
         raise RuntimeError
 
     with monkeypatch.context() as patch:
         patch.setattr(run, "parse", crash)
         with pytest.raises(RuntimeError):
-            list(run.run(calls, path, send, 5, 2))
+            list(run.run(calls, "key", path, send, 5, 2))
     assert len(sent) == 1
     for _ in range(2):
-        assert list(run.run(calls, path, send, 5, 2)) == [
+        assert list(run.run(calls, "key", path, send, 5, 2)) == [
             (call, Decimal("-5.0000")) for call in calls[:2]
         ]
         assert len(sent) == 2
@@ -236,8 +257,8 @@ def test_missing(missing: str) -> None:
 
 
 def test_two_turn_resume(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    households = sample()[:1]
-    calls = list(run.plan(households, AMENDMENT.title, BOOKLET, ["fake"], 1))
+    design = run.Design(tuple(sample()[:1]), ("fake",), 1)
+    calls = list(design.calls())
     assert all(FORMAT not in c.prompt and c.followup == FORMAT for c in calls)
     assert calls[2].prompt.startswith(calls[1].prompt)
     assert calls[2].prompt.endswith(BOOKLET)
@@ -259,11 +280,13 @@ def test_two_turn_resume(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     with monkeypatch.context() as patch:
         patch.setattr(run, "store", interrupt)
         with pytest.raises(RuntimeError):
-            list(run.run(calls, path, send, 14, 7))
-    assert list(run.run(calls, path, send, 13, 7)) == []
-    assert list(run.run(calls, path, send, 14, 7)) == [(calls[0], Decimal("0.0000"))]
+            list(run.run(calls, design.key, path, send, 14, 7))
+    assert list(run.run(calls, design.key, path, send, 13, 7)) == []
+    assert list(run.run(calls, design.key, path, send, 14, 7)) == [
+        (calls[0], Decimal("0.0000"))
+    ]
     assert sent == [calls[0].prompt, (calls[0].prompt, "What status?", FORMAT)]
-    rows = list(run.observations(path, households, "fake", "short", 1))
+    rows = list(run.observations(path, design, "fake", "short"))
     assert rows[0].first == ("What status?",)
     assert score(rows, draws=5)["clarification_proxy"].value == 1
 
@@ -275,9 +298,9 @@ def test_pending(tmp_path: Path) -> None:
         raise RuntimeError
 
     with pytest.raises(RuntimeError):
-        list(run.run(calls, tmp_path / "journal", fail, 20, 1))
+        list(run.run(calls, "key", tmp_path / "journal", fail, 20, 1))
     with pytest.raises(ValueError, match="pending"):
-        list(run.run(calls, tmp_path / "journal", fail, 20, 1))
+        list(run.run(calls, "key", tmp_path / "journal", fail, 20, 1))
 
 
 def test_bootstrap_keeps_pairs() -> None:
@@ -288,3 +311,45 @@ def test_bootstrap_keeps_pairs() -> None:
     assert run.clarifications(rows) == ["Which year?"]
     estimate = score(rows, draws=100)["pp_drop"]
     assert estimate.low == estimate.value == estimate.high == -50
+
+
+def test_journal_keeps_its_design(tmp_path: Path) -> None:
+    rows = tuple(sample())
+    design = run.Design((rows[60], rows[400]), ("fake",), 1)
+    calls = list(design.calls())
+    path = tmp_path / "journal"
+
+    def send(model: str, prompt: str | tuple[str, str, str]) -> str:
+        return "5 less"
+
+    assert len(list(run.run(calls, design.key, path, send, 12, 1))) == 6
+    assert len(list(run.observations(path, design, "fake", "facts"))) == 2
+    for other in (
+        replace(design, households=design.households[::-1]),
+        replace(design, repeats=2),
+        replace(design, booklet="Other"),
+        replace(design, measure=replace(design.measure, first_year=2028)),
+        replace(design, households=(replace(rows[60], weight=Fraction(1)), rows[400])),
+    ):
+        with pytest.raises(ValueError, match="another design"):
+            list(run.observations(path, other, "fake", "facts"))
+        with pytest.raises(ValueError, match="another design"):
+            list(run.run(calls, other.key, path, send, 12, 1))
+
+
+def test_unknown_and_invalid_apart() -> None:
+    rows = [
+        Observation(1, Decimal(-5), ("don't know", "5 less")),
+        Observation(1, Decimal(-5), ("5 less, I think", "5 less")),
+    ]
+    result = score(rows, draws=20)
+    assert result["unknown"].value == result["invalid"].value == 0.25
+    assert result["coverage"].value == 0.5
+    assert run.unread(rows) == ["5 less, I think"]
+
+
+def test_short_wording_hides_the_answer() -> None:
+    prompts, mixed, affected, wrong = run.collisions(sample())
+    assert (prompts, mixed) == (108, 11)
+    assert round(100 * affected, 1) == 13.7
+    assert round(100 * wrong, 1) == 3.0

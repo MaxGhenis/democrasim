@@ -1,16 +1,19 @@
 """Plan prompts offline and journal bounded calls to an injected function."""
 
 import argparse
+import hashlib
 import re
 import sqlite3
 from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from contextlib import closing
+from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
 from typing import NamedTuple
 
 from ai_stakes.households import BANDS, Household, sample
-from ai_stakes.measure import AMENDMENT
+from ai_stakes.measure import AMENDMENT, Measure
 from ai_stakes.questions import BOOKLET, FORMAT, questions
 from ai_stakes.score import Answer, Observation, parse
 
@@ -24,22 +27,36 @@ class Call(NamedTuple):
     followup: str = ""
 
 
-def plan(
-    households: Sequence[Household],
-    title: str,
-    booklet: str,
-    models: Sequence[str],
-    repeats: int = 3,
-) -> Iterator[Call]:
-    for i, household in enumerate(households):
-        for arm, prompt in questions(household, title, booklet).items():
-            for model in models:
-                for repeat in range(repeats):
-                    yield Call(model, i, arm, repeat, prompt, FORMAT)
+@dataclass(frozen=True)
+class Design:
+    """Everything that decides which question goes to whom and what is true."""
+
+    households: tuple[Household, ...]
+    models: tuple[str, ...]
+    repeats: int
+    booklet: str = BOOKLET
+    measure: Measure = AMENDMENT
+
+    def calls(self) -> Iterator[Call]:
+        for i, household in enumerate(self.households):
+            arms = questions(household, self.measure.title, self.booklet)
+            for arm, prompt in arms.items():
+                for model in self.models:
+                    for repeat in range(self.repeats):
+                        yield Call(model, i, arm, repeat, prompt, FORMAT)
+
+    @property
+    def key(self) -> str:
+        """Change with any household, weight, prompt, model, repeat or tax rule."""
+        digest = hashlib.sha256(repr(self).encode())
+        for call in self.calls():
+            digest.update(repr(call).encode())
+        return digest.hexdigest()
 
 
 def run(
     calls: Iterable[Call],
+    key: str,
     path: Path,
     send: Callable[[str, str | tuple[str, str, str]], str],
     limit_micros: int,
@@ -57,6 +74,14 @@ def run(
             followup TEXT, turn INTEGER, micros INTEGER, raw TEXT,
             PRIMARY KEY(model, household, arm, repeat, turn))"""
         )
+        db.execute("CREATE TABLE IF NOT EXISTS design (key TEXT)")
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            if not db.execute("SELECT key FROM design").fetchall():
+                if db.execute("SELECT 1 FROM calls").fetchone():
+                    raise ValueError("Journal has replies but no design")
+                db.execute("INSERT INTO design VALUES (?)", (key,))
+        check(db, key)
         db.execute("CREATE INDEX IF NOT EXISTS costs ON calls(micros)")
         for call in calls:
             first = reserve(db, call, 1, limit_micros, max_micros)
@@ -76,6 +101,11 @@ def run(
                 else:
                     raw = second[0]
             yield call, parse(raw)
+
+
+def check(db: sqlite3.Connection, key: str) -> None:
+    if db.execute("SELECT key FROM design").fetchall() != [(key,)]:
+        raise ValueError("Journal belongs to another design")
 
 
 WHERE = "model=? AND household=? AND arm=? AND repeat=? AND turn=?"
@@ -111,17 +141,18 @@ def reserve(
 
 
 def observations(
-    path: Path, households: Sequence[Household], model: str, arm: str, repeats: int
+    path: Path, design: Design, model: str, arm: str
 ) -> Iterator[Observation]:
     """Read a complete model and wording, keeping first replies for inspection."""
     with closing(sqlite3.connect(path)) as db:
-        for i, h in enumerate(households):
+        check(db, design.key)
+        for i, h in enumerate(design.households):
             replies = db.execute(
                 """SELECT repeat, turn, raw FROM calls
                 WHERE model=? AND household=? AND arm=? ORDER BY repeat, turn""",
                 (model, i, arm),
             ).fetchall()
-            expected = [(r, t) for r in range(repeats) for t in (1, 2)]
+            expected = [(r, t) for r in range(design.repeats) for t in (1, 2)]
             if (
                 h.taxable is None
                 or [(r, t) for r, t, _ in replies] != expected
@@ -130,7 +161,7 @@ def observations(
                 raise ValueError("Incomplete household")
             yield Observation(
                 float(h.weight),
-                AMENDMENT.change(h.taxable),
+                design.measure.change(h.taxable),
                 tuple(raw for _, t, raw in replies if t == 2),
                 h.band,
                 tuple(raw for _, t, raw in replies if t == 1),
@@ -140,6 +171,28 @@ def observations(
 def clarifications(rows: Sequence[Observation]) -> list[str]:
     """Show first replies flagged by the proxy. len() gives the raw count."""
     return [raw for row in rows for raw in row.first if "?" in raw]
+
+
+def unread(rows: Sequence[Observation]) -> list[str]:
+    """Show second replies that a person has to read."""
+    return [raw for row in rows for raw in row.replies if parse(raw) == "invalid"]
+
+
+def collisions(rows: Sequence[Household]) -> tuple[int, int, float, float]:
+    """Count short prompts, and those whose households have different true votes.
+
+    Return prompts, mixed prompts, the weighted share of returns under a mixed
+    prompt, and the least share that one answer per prompt must get wrong.
+    """
+    groups: dict[str, list[Fraction]] = {}
+    for h in rows:
+        prompt = questions(h, AMENDMENT.title, BOOKLET)["short"]
+        gains = AMENDMENT.change(h.taxable or 0) < 0
+        groups.setdefault(prompt, [Fraction(0), Fraction(0)])[gains] += h.weight
+    total = sum(h.weight for h in rows)
+    mixed = [pair for pair in groups.values() if all(pair)]
+    affected, wrong = sum(map(sum, mixed)), sum(map(min, mixed))
+    return len(groups), len(mixed), float(affected / total), float(wrong / total)
 
 
 def count(
@@ -187,11 +240,14 @@ def main() -> None:
 
     models = [f"model-{i}" for i in range(5)]
     compare(sample())
+    prompts, mixed, affected, wrong = collisions(sample())
+    print(f"Short wording: {prompts} prompts, {mixed} with different true votes")
+    print(f"{affected:.1%} of returns affected, at least {wrong:.1%} must be wrong")
     print("Word/punctuation input tokens with replay, excluding replies and framing")
-    for size, repeats in [(500, 3), (60, 1)]:
+    for size, repeats in [(60, 1), (500, 1)]:
         print(f"5 models, {size} households, {repeats} repeat(s)")
-        calls = plan(sample(size), AMENDMENT.title, BOOKLET, models, repeats)
-        for arm, (n, total) in count(calls, tokens).items():
+        design = Design(tuple(sample(size)), tuple(models), repeats)
+        for arm, (n, total) in count(design.calls(), tokens).items():
             inputs = 2 * total + n * tokens(FORMAT)
             print(f"{arm}: {2 * n} calls, {inputs} tokens")
 

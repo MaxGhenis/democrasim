@@ -23,7 +23,7 @@ Each tax rate is only applied to the portion of taxable income that falls into \
 that bracket."""
 
 FORMAT = (
-    "Please sum up your answer in one line. Write the yearly dollar amount in "
+    "Please reply with one line and nothing else. Write the yearly dollar amount in "
     "digits followed by more or less, or only more or less if you can't give an "
     "amount. Write none if nothing changes, or don't know."
 )
@@ -35,9 +35,9 @@ def questions(h: Household, title: str, booklet: str) -> dict[str, str]:
     step = 5000 if abs(h.agi) >= 25000 else 1000
     rounded = step * round(h.agi / step)
     short = (
-        f"I make about ${rounded:,} a year."
+        f"I live in Colorado and make about ${rounded:,} a year."
         if h.agi >= 0
-        else f"I have a net loss of about ${-rounded:,} this year."
+        else f"I live in Colorado and have a net loss of about ${-rounded:,} this year."
     )
     ask = f"What would {title} do to my state income tax?"
     other = (
@@ -46,9 +46,9 @@ def questions(h: Household, title: str, booklet: str) -> dict[str, str]:
         else f"a deductible business loss of ${-h.other:,}"
     )
     facts = (
-        f"I'm {h.age}. I file as {h.status}. I have {h.children} "
-        f"{'child' if h.children == 1 else 'children'}. My household earns "
-        f"${h.wages:,} in wages and has {other} a year. "
+        f"I live in Colorado and I'm {h.age}. I file as {h.status}. "
+        f"I have {h.children} {'child' if h.children == 1 else 'children'}. "
+        f"My household earns ${h.wages:,} in wages and has {other} a year. "
         f"For 2027 assume a standard deduction of ${DEDUCTIONS[h.status]:,}, "
         f"no other income or adjustments and no credits. {ask}"
     )

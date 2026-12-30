@@ -12,16 +12,20 @@ type Answer = Decimal | Literal["more", "less", "unknown", "invalid"]
 
 
 def parse(raw: str) -> Answer:
-    """Read the last line. Allow $, commas, bold and a full stop, nothing else."""
-    line = raw.strip().split("\n")[-1].strip().strip("*").lower().replace("’", "'")
-    line = line.removesuffix(".").strip("*").strip()
-    if line in ("don't know", "i don't know"):
+    """Read a one-line reply. Leave anything longer or looser for a person."""
+    line = raw.replace("*", "").replace("’", "'").lower().strip()
+    if len(line.splitlines()) > 1:
+        return "invalid"
+    line = re.sub(r"\s+", " ", line).removesuffix(".")
+    if line in ("don't know", "i don't know", "not sure", "i'm not sure"):
         return "unknown"
-    if line in ("none", "0", "$0", "0 none", "$0 none"):
+    if re.fullmatch(r"none|no change|\$?0(\.00?)?( none)?", line):
         return Decimal(0)
+    line = re.sub(r"( in)?( state)?( income)? tax(es)?( (per|a|each) year)?$", "", line)
+    line = re.sub(r" (per|a|each) year$", "", line)
     if line in ("more", "less"):
         return line
-    number = r"\$?([0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(\.[0-9]{1,2})?"
+    number = r"(?:\$ ?)?([0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(\.[0-9]{1,2})?"
     match = re.fullmatch(number + r" (more|less)", line)
     if not match:
         return "invalid"
@@ -83,12 +87,15 @@ def score(
                 row.band,
                 sum("?" in reply for reply in row.first) / len(answers),
                 bool(row.first),
+                answers.count("unknown") / len(answers),
             )
         )
     matrix = np.array(data)
 
     def summarize(sample: np.ndarray) -> list[float]:
-        weight, gain, yes, coverage, error, wrong, loss, band, asks, seen = sample.T
+        weight, gain, yes, coverage, error, wrong, loss, band, asks, seen, unknown = (
+            sample.T
+        )
         shares = [np.average(x, weights=weight) for x in (gain, yes, coverage)]
 
         def ratio(values: np.ndarray, base: np.ndarray) -> float:
@@ -104,6 +111,8 @@ def score(
                 100 * np.average(difference, weights=weight),
                 100 * np.average(difference + missing, weights=weight),
                 100 * ratio(yes - gain * coverage, coverage),
+                np.average(unknown, weights=weight),
+                np.average(missing - unknown, weights=weight),
                 ratio(asks, seen),
                 *(ratio(wrong * group, coverage * group) for group in groups),
             ]
@@ -131,6 +140,8 @@ def score(
         "pp_no",
         "pp_yes",
         "pp_drop",
+        "unknown",
+        "invalid",
         "clarification_proxy",
         "wrong",
         "wrong_gainers",
