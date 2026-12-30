@@ -8,19 +8,34 @@ from typing import Literal
 
 import numpy as np
 
-type Answer = Decimal | Literal["unknown", "invalid"]
+type Answer = Decimal | Literal["more", "less", "unknown", "invalid"]
 
 
 def parse(raw: str) -> Answer:
-    line = raw.strip().split("\n")[-1].strip().lower()
-    if line == "don't know":
+    """Read the last line. Allow $, commas, bold and a full stop, nothing else."""
+    line = raw.strip().split("\n")[-1].strip().strip("*").lower().replace("’", "'")
+    line = line.removesuffix(".").strip("*").strip()
+    if line in ("don't know", "i don't know"):
         return "unknown"
-    if line == "0 none":
+    if line in ("none", "0", "$0", "0 none", "$0 none"):
         return Decimal(0)
-    match = re.fullmatch(r"([0-9]+(?:\.[0-9]{1,2})?) (more|less)", line)
-    if not match or not (amount := Decimal(match[1])):
+    if line in ("more", "less"):
+        return line
+    number = r"\$?([0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(\.[0-9]{1,2})?"
+    match = re.fullmatch(number + r" (more|less)", line)
+    if not match:
         return "invalid"
-    return amount if match[2] == "more" else -amount
+    amount = Decimal(match[1].replace(",", "") + (match[2] or ""))
+    if not amount:
+        return "invalid"
+    return amount if match[3] == "more" else -amount
+
+
+def direction(answer: Answer) -> int | None:
+    """Return 1 for more tax, -1 for less, 0 for no change, None if not told."""
+    if isinstance(answer, Decimal):
+        return int(answer.compare(0))
+    return {"more": 1, "less": -1}.get(answer)
 
 
 @dataclass(frozen=True)
@@ -53,18 +68,15 @@ def score(
         answers = [parse(raw) for raw in row.replies]
         if row.first and len(row.first) != len(answers):
             raise ValueError("Pair each first reply with its follow-up")
-        wrong = sum(
-            a.compare(0) != row.truth.compare(0)
-            for a in answers
-            if isinstance(a, Decimal)
-        )
+        told = [d for a in answers if (d := direction(a)) is not None]
+        wrong = sum(d != direction(row.truth) for d in told)
         errors = [float(a - row.truth) for a in answers if isinstance(a, Decimal)]
         data.append(
             (
                 float(row.weight),
                 row.truth < 0,
-                sum(isinstance(a, Decimal) and a < 0 for a in answers) / len(answers),
-                len(errors) / len(answers),
+                told.count(-1) / len(answers),
+                len(told) / len(answers),
                 np.mean(errors) if errors else np.nan,
                 wrong / len(answers),
                 row.truth > 0,

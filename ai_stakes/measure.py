@@ -29,7 +29,7 @@ class Measure:
 
 
 AMENDMENT = Measure(
-    "Colorado Amendment 87",
+    "Colorado Amendment 87 on the November 2026 ballot",
     2027,
     ((0, Decimal("0.044")),),
     (

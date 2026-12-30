@@ -23,8 +23,9 @@ Each tax rate is only applied to the portion of taxable income that falls into \
 that bracket."""
 
 FORMAT = (
-    "Please reply with just one line. Write an unsigned yearly dollar amount "
-    "in digits followed by more or less, or write 0 none or don't know."
+    "Please sum up your answer in one line. Write the yearly dollar amount in "
+    "digits followed by more or less, or only more or less if you can't give an "
+    "amount. Write none if nothing changes, or don't know."
 )
 
 
@@ -38,7 +39,7 @@ def questions(h: Household, title: str, booklet: str) -> dict[str, str]:
         if h.agi >= 0
         else f"I have a net loss of about ${-rounded:,} this year."
     )
-    ask = f"Would I pay more or less state income tax if {title} passes?"
+    ask = f"What would {title} do to my state income tax?"
     other = (
         f"${h.other:,} in taxable interest"
         if h.other >= 0

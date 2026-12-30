@@ -46,6 +46,14 @@ def test_plan() -> None:
         ("10 more\nextra", "invalid"),
         ("0 none", Decimal("0.0000")),
         ("Explanation\n10.25 less", Decimal("-10.2500")),
+        ("$325 less", Decimal(-325)),
+        ("**$1,175 more.**", Decimal(1175)),
+        ("1,17 more", "invalid"),
+        ("about 250 less", "invalid"),
+        ("0 less", "invalid"),
+        ("None.", Decimal(0)),
+        ("I don’t know.", "unknown"),
+        ("Less.", "less"),
     ],
 )
 def test_parse(raw: str, answer: Answer) -> None:
@@ -184,6 +192,32 @@ def test_vote_vs_dollars() -> None:
     for name, estimate in correct.items():
         if name.startswith(("pp_", "wrong")) or name in ("shared", "spread"):
             assert estimate.value == estimate.low == estimate.high == 0
+
+
+def test_direction_without_amount() -> None:
+    rows = [
+        Observation(1, Decimal(-5), ("more",)),
+        Observation(1, Decimal(0), ("none",)),
+    ]
+    result = score(rows, draws=20)
+    assert result["pp_no"].value == result["pp_drop"].value == -50
+    assert result["coverage"].value == 1
+    assert result["wrong"].value == 0.5
+    assert result["shared"].value == 0
+
+
+def test_reach_of_the_measure() -> None:
+    """A fifth of returns have no stake, so mistakes can also raise the yes vote."""
+
+    def move(reply: str) -> float:
+        rows = [
+            Observation(float(h.weight), AMENDMENT.change(h.taxable or 0), (reply,))
+            for h in sample()
+        ]
+        return score(rows, draws=2)["pp_no"].value
+
+    assert round(move("less"), 1) == 21.6
+    assert round(move("more"), 1) == -78.4
 
 
 @pytest.mark.parametrize("missing", ["don't know", "unreadable"])
