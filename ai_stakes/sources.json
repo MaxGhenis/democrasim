@@ -1,0 +1,22 @@
+{
+  "input": "Official extracts supplied in the brief",
+  "measure_and_booklet": {
+    "title": "Colorado General Assembly, 2026 State Ballot Information Booklet",
+    "address": "https://content.leg.colorado.gov/sites/default/files/2026-bluebook-english-accessible_1.pdf",
+    "date_read": "2026-12-30",
+    "sha256": "c160d5ea9ef6dd55d892a55e8089931d8458222807b33cb6a4093bd860837a95",
+    "taken": "Pages 33–40, November 2026 Amendment 87 (Graduated Income Tax), 2027 start, fixed marginal rates for all statuses, main-home exception, excerpt, break-even income and Tables 2 and 3."
+  },
+  "returns": {
+    "title": "IRS Statistics of Income, Historic Table 2, Colorado, 2023",
+    "address": "https://www.irs.gov/pub/irs-soi/23in06co.xlsx",
+    "date_read": "2026-12-30",
+    "taken": "Returns by AGI class and filing status, aggregate AGI in thousands and counts with taxable income."
+  },
+  "standard_deductions": {
+    "title": "IRS Revenue Procedure 2025-32",
+    "address": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+    "date_read": "2026-12-30",
+    "taken": "2026 standard deductions for single, joint and head of household filers."
+  }
+}
